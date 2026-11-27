@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>SKT交差拡散方程式入門</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+  <script src="modes.js" defer></script>
+</head>
+<body id="top">
+  <a class="skip" href="#reading">本文へ移動</a>
+  <header class="hero">
+    <div class="shell">
+      <p class="eyebrow">数理工学 · 講義ノート</p>
+      <h1>SKT交差拡散方程式入門</h1>
+      <p class="intro">場所によらず共存していた二種に、なぜ空間的な濃淡が生まれるのか。競争系の平衡点から、交差拡散による不安定化、Pythonでの数値計算、定常解の極限までを全16回で学ぶ。</p>
+      <div class="actions">
+        <a class="primary" href="#lesson-00">読み始める</a>
+        <a href="#lesson-10">成長率を試す →</a>
+      </div>
+    </div>
+  </header>
+  <div class="shell columns">
+    <nav aria-labelledby="toc-title"><h2 id="toc-title">目次</h2><h3>反応と拡散の基礎</h3><ul><li><a href="#lesson-00">はじめに</a></li><li><a href="#lesson-01">第1回 競争系と平衡点</a></li><li><a href="#lesson-02">第2回 ヤコビ行列と局所安定性</a></li><li><a href="#lesson-03">第3回 拡散と流束</a></li><li><a href="#lesson-04">第4回 拡散方程式と空間モード</a></li><li><a href="#lesson-05">第5回 反応拡散方程式</a></li></ul><h3>パターンが育つ条件</h3><ul><li><a href="#lesson-06">第6回 チューリング不安定性の定義</a></li><li><a href="#lesson-07">第7回 チューリング不安定性の計算</a></li><li><a href="#lesson-08">第8回 SKT方程式の各項</a></li><li><a href="#lesson-09">第9回 拡散行列と線形化</a></li><li><a href="#lesson-10">第10回 SKTの安定性解析</a></li></ul><h3>Pythonで予測を確かめる</h3><ul><li><a href="#lesson-11">第11回 Pythonで一次元拡散</a></li><li><a href="#lesson-12">第12回 Pythonで反応拡散系</a></li><li><a href="#lesson-13">第13回 PythonでSKT</a></li><li><a href="#lesson-14">第14回 交差拡散係数を変える</a></li></ul><h3>定常解と極限</h3><ul><li><a href="#lesson-15">第15回 定常解と強い交差拡散の極限</a></li><li><a href="#lesson-16">第16回 境界条件と二つの極限</a></li></ul><h3>資料</h3><ul><li><a href="#lesson-17">参考文献と補足の導出</a></li><li><a href="#lesson-18">数値例 A・B・C</a></li><li><a href="#lesson-19">付録・Pythonで再現する</a></li></ul></nav>
+    <main id="reading"><section class="group"><h2>反応と拡散の基礎</h2><article id="lesson-00"><div class="article-header">
+<h3>はじめに</h3><span>原資料 p. 1–2</span></div>
+<p>二種の競争を扱う SKT（Shigesada–Kawasaki–Teramoto）モデルでは、移動の仕方が自種や相手種の密度に応じて変わる。この講義の問いは、場所によらず両種が共存できるとき、小さな空間的な濃淡が育つ条件は何か、というものだ。反応だけの安定性を調べてから、空間モードの成長率で予測し、一次元の数値計算と照らし合わせる。</p>
+<aside class="study-note"><strong>補足</strong><p>記号は u、v が密度、J が反応のヤコビ行列、B が共存平衡まわりの拡散行列。qₙ は空間固有値、λ は時間方向の成長率を表す。</p></aside>
+<details><summary>原資料 p. 1–2を表示</summary>
+<figure><a href="pages/page-01.webp"><img src="pages/page-01.webp" alt="原資料 1ページ" width="1323" height="1871" loading="lazy"></a><figcaption>1ページ · 画像を開くと拡大できます</figcaption></figure>
+<figure><a href="pages/page-02.webp"><img src="pages/page-02.webp" alt="原資料 2ページ" width="1323" height="1871" loading="lazy"></a><figcaption>2ページ · 画像を開くと拡大できます</figcaption></figure>
+</details></article>
+<article id="lesson-01"><div class="article-header">
+<h3>第1回 競争系と平衡点</h3><span>原資料 p. 3–5</span></div>
+<p>空間による違いを無視し、二種の密度 u、v が競争だけでどう変わるかを考える。括弧内は密度1単位あたりの増加率で、相手の密度が上がるほど小さくなる。平衡点は (0, 0)、(5/4, 0)、(0, 3)、(1, 1) の四つ。正の平衡点は、二つの括弧が同時にゼロになる連立一次方程式を解いて得られる。</p>
+<pre class="formula">u′ = u(5/4 − u − v/4)
+v′ = v(3 − 2u − v)</pre>
+<aside class="study-note"><strong>補足</strong><p>一方の種だけがいる平衡点にもう一方が微量だけ加わると、侵入種の増加率はどちらの場合も 1/2。u、v で割って平衡点を探す前に、軸上を調べておく。</p></aside>
+<details><summary>原資料 p. 3–5を表示</summary>
+<figure><a href="pages/page-03.webp"><img src="pages/page-03.webp" alt="原資料 3ページ" width="1323" height="1871" loading="lazy"></a><figcaption>3ページ · 画像を開くと拡大できます</figcaption></figure>
+<figure><a href="pages/page-04.webp"><img src="pages/page-04.webp" alt="原資料 4ページ" width="1323" height="1871" loading="lazy"></a><figcaption>4ページ · 画像を開くと拡大できます</figcaption></figure>
+<figure><a href="pages/page-05.webp"><img src="pages/page-05.webp" alt="原資料 5ページ" width="1323" height="1871" loading="lazy"></a><figcaption>5ページ · 画像を開くと拡大できます</figcaption></figure>
+</details></article>
+<article id="lesson-02"><div class="article-header">
+<h3>第2回 ヤコビ行列と局所安定性</h3><span>原資料 p. 6–8</span></div>
+<p>共存平衡点 (1, 1) の近くで反応を一次近似する。行列の第1列は u を、第2列は v を動かしたときの反応の変化を表す。J の跡は −2、行列式は 1/2。固有値は −1 ± 1/√2 で、ともに負なので平衡点は局所漸近安定となる。</p>
+<pre class="formula">J = [ −1   −1/4 ]
+    [ −2   −1   ]</pre>
+<aside class="study-note"><strong>補足</strong><p>固有値のうちゼロに近いものが、一般的な小さな摂動の長時間側の減衰を支配する。反応の安定性は次の不安定性判定で n = 0 に対応する。</p></aside>
+<details><summary>原資料 p. 6–8を表示</summary>
+<figure><a href="pages/page-06.webp"><img src="pages/page-06.webp" alt="原資料 6ページ" width="1323" height="1871" loading="lazy"></a><figcaption>6ページ · 画像を開くと拡大できます</figcaption></figure>
+<figure><a href="pages/page-07.webp"><img src="pages/page-07.webp" alt="原資料 7ページ" width="1323" height="1871" loading="lazy"></a><figcaption>7ページ · 画像を開くと拡大できます</figcaption></figure>
+<figure><a href="pages/page-08.webp"><img src="pages/page-08.webp" alt="原資料 8ページ" width="1323" height="1871" loading="lazy"></a><figcaption>8ページ · 画像を開くと拡大できます</figcaption></figure>
+</details></article>
+<article id="lesson-03"><div class="article-header">
+<h3>第3回 拡散と流束</h3><span>原資料 p. 9–10</span></div>
+<p>左の箱に6個体、右の箱に2個体がいて、各個体が仕切りを越える確率が p なら、右向きの移動数の差は 4p。個体が左右を同じ確率で選んでも、密度差があると集団として流れが生まれる。一次元で右向きを正とすると、流束 j は密度勾配に負の拡散係数を掛けたものになる。</p>
+<pre class="formula">j = −d ∂ₓu
+∂ₜu = −∂ₓj = d ∂ₓₓu</pre>
+<aside class="study-note"><strong>補足</strong><p>両端の流束がゼロなら、区間内で濃淡が変わっても、拡散だけでは u の積分は一定に保たれる。</p></aside>
+<details><summary>原資料 p. 9–10を表示</summary>
+<figure><a href="pages/page-09.webp"><img src="pages/page-09.webp" alt="原資料 9ページ" width="1323" height="1871" loading="lazy"></a><figcaption>9ページ · 画像を開くと拡大できます</figcaption></figure>
+<figure><a href="pages/page-10.webp"><img src="pages/page-10.webp" alt="原資料 10ページ" width="1323" height="1871" loading="lazy"></a><figcaption>10ページ · 画像を開くと拡大できます</figcaption></figure>
+</details></article>
+<article id="lesson-04"><div class="article-header">
+<h3>第4回 拡散方程式と空間モード</h3><span>原資料 p. 11–12</span></div>
+<p>長さ L の区間で両端の勾配をゼロとすると、空間の基本形は余弦関数になる。この形を初期値とした拡散方程式の解では、形を保ったまま e^(−dqₙt) の分だけ振幅が減る。n = 0 は平均に対応し、高い n ほど細かな濃淡を表す。</p>
+<pre class="formula">φₙ(x) = cos(nπx/L)
+qₙ = (nπ/L)²</pre>
+<aside class="study-note"><strong>補足</strong><p>L を2倍にすると、同じ n の空間固有値は1/4になる。区間の長さは、後で不安定化の候補になる qₙ にも影響する。</p></aside>
+<details><summary>原資料 p. 11–12を表示</summary>
+<figure><a href="pages/page-11.webp"><img src="pages/page-11.webp" alt="原資料 11ページ" width="1323" height="1871" loading="lazy"></a><figcaption>11ページ · 画像を開くと拡大できます</figcaption></figure>
+<figure><a href="pages/page-12.webp"><img src="pages/page-12.webp" alt="原資料 12ページ" width="1323" height="1871" loading="lazy"></a><figcaption>12ページ · 画像を開くと拡大できます</figcaption></figure>
+</details></article>
+<article id="lesson-05"><div class="article-header">
+<h3>第5回 反応拡散方程式</h3><span>原資料 p. 13–14</span></div>
+<p>二種の密度をまとめ、共存平衡からのずれを余弦モードごとに分解する。二種が同じ係数 d で拡散する場合、各モードで反応の固有値が dqₙ だけ小さくなる。したがって、この設定では反応だけで安定な共存点は、拡散を加えても線形安定である。</p>
+<pre class="formula">aₙ′ = (J − qₙdI)aₙ</pre>
+<aside class="study-note"><strong>補足</strong><p>反応項は各地点の密度に依存し、拡散項は空間的な変化に依存する。空間的に一様なモードでは q₀ = 0 のため、拡散の寄与が消える。</p></aside>
+<details><summary>原資料 p. 13–14を表示</summary>
+<figure><a href="pages/page-13.webp"><img src="pages/page-13.webp" alt="原資料 13ページ" width="1323" height="1871" loading="lazy"></a><figcaption>13ページ · 画像を開くと拡大できます</figcaption></figure>
+<figure><a href="pages/page-14.webp"><img src="pages/page-14.webp" alt="原資料 14ページ" width="1323" height="1871" loading="lazy"></a><figcaption>14ページ · 画像を開くと拡大できます</figcaption></figure>
+</details></article></section><section class="group"><h2>パターンが育つ条件</h2><article id="lesson-06"><div class="article-header">
+<h3>第6回 チューリング不安定性の定義</h3><span>原資料 p. 15–16</span></div>
+<p>n = 0 の摂動は減衰する一方、n ≥ 1 の少なくとも一つで固有値の実部が正になると、拡散による不安定化が起きる。この講義の数値例では正の固有値が実数で、定常型のチューリング不安定性を扱う。</p>
+<pre class="formula">モード行列 Mₙ = J − qₙB</pre>
+<aside class="study-note"><strong>補足</strong><p>線形判定が記述するのは微小な摂動の初期挙動。どの形が長時間残るかを調べるには、非線形の時間発展や定常解を別に調べる。</p></aside>
+<details><summary>原資料 p. 15–16を表示</summary>
+<figure><a href="pages/page-15.webp"><img src="pages/page-15.webp" alt="原資料 15ページ" width="1323" height="1871" loading="lazy"></a><figcaption>15ページ · 画像を開くと拡大できます</figcaption></figure>
+<figure><a href="pages/page-16.webp"><img src="pages/page-16.webp" alt="原資料 16ページ" width="1323" height="1871" loading="lazy"></a><figcaption>16ページ · 画像を開くと拡大できます</figcaption></figure>
+</details></article>
+<article id="lesson-07"><div class="article-header">
+<h3>第7回 チューリング不安定性の計算</h3><span>原資料 p. 17–18</span></div>
+<p>各モードで行列の跡と行列式を計算する。二次行列の行列式が負なら二つの実固有値の符号が異なり、正の固有値をもつ方向の摂動が成長する。講義例の κ = 0.31 では第2モードが成長する。</p>
+<pre class="formula">λ² − tr(Mₙ)λ + det(Mₙ) = 0</pre>
+<aside class="study-note"><strong>補足</strong><p>同じ n でも u と v の組み合わせによって初期の動きは変わる。成長方向は、正の固有値に対応する固有ベクトルから求まる。</p></aside>
+<details><summary>原資料 p. 17–18を表示</summary>
+<figure><a href="pages/page-17.webp"><img src="pages/page-17.webp" alt="原資料 17ページ" width="1323" height="1871" loading="lazy"></a><figcaption>17ページ · 画像を開くと拡大できます</figcaption></figure>
+<figure><a href="pages/page-18.webp"><img src="pages/page-18.webp" alt="原資料 18ページ" width="1323" height="1871" loading="lazy"></a><figcaption>18ページ · 画像を開くと拡大できます</figcaption></figure>
+</details></article>
+<article id="lesson-08"><div class="article-header">
+<h3>第8回 SKT方程式の各項</h3><span>原資料 p. 19–23</span></div>
+<p>密度と速度を掛けると流束になる。第1種の交差拡散を含む量 Pᵤ = d₁u + α₁₂uv を考えると、流束は −∂ₓPᵤ。積 uv を微分すると、自種の勾配に掛かる項と相手種の勾配に掛かる項が同時に現れる。</p>
+<pre class="formula">jᵤ = −(d₁ + α₁₂v) ∂ₓu − α₁₂u ∂ₓv</pre>
+<aside class="study-note"><strong>補足</strong><p>u が一定でも、v が右に向かって増えれば、u の交差拡散による流束は左向きになる。この式は自己拡散を省いた場合の第1種の流束である。</p></aside>
+<details><summary>原資料 p. 19–23を表示</summary>
+<figure><a href="pages/page-19.webp"><img src="pages/page-19.webp" alt="原資料 19ページ" width="1323" height="1871" loading="lazy"></a><figcaption>19ページ · 画像を開くと拡大できます</figcaption></figure>
+<figure><a href="pages/page-20.webp"><img src="pages/page-20.webp" alt="原資料 20ページ" width="1323" height="1871" loading="lazy"></a><figcaption>20ページ · 画像を開くと拡大できます</figcaption></figure>
+<figure><a href="pages/page-21.webp"><img src="pages/page-21.webp" alt="原資料 21ページ" width="1323" height="1871" loading="lazy"></a><figcaption>21ページ · 画像を開くと拡大できます</figcaption></figure>
+<figure><a href="pages/page-22.webp"><img src="pages/page-22.webp" alt="原資料 22ページ" width="1323" height="1871" loading="lazy"></a><figcaption>22ページ · 画像を開くと拡大できます</figcaption></figure>
+<figure><a href="pages/page-23.webp"><img src="pages/page-23.webp" alt="原資料 23ページ" width="1323" height="1871" loading="lazy"></a><figcaption>23ページ · 画像を開くと拡大できます</figcaption></figure>
+</details></article>
+<article id="lesson-09"><div class="article-header">
+<h3>第9回 拡散行列と線形化</h3><span>原資料 p. 24–25</span></div>
+<p>u = 1 + εp、v = 1 + εr と置くと、積 uv の一次変化は ε(p + r)。したがって片側交差拡散の例では、α₁₂ が第1種の対角成分と非対角成分の両方に入る。第2種に交差拡散がなければ、対応する B は上三角行列になる。</p>
+<pre class="formula">B = [ d₁ + α₁₂   α₁₂ ]
+    [ 0           d₂  ]</pre>
+<aside class="study-note"><strong>補足</strong><p>α₁₂ を変えたとき、左上と右上の成分を同時に更新する。元の式の積を展開すると、更新箇所を確認しやすい。</p></aside>
+<details><summary>原資料 p. 24–25を表示</summary>
+<figure><a href="pages/page-24.webp"><img src="pages/page-24.webp" alt="原資料 24ページ" width="1323" height="1871" loading="lazy"></a><figcaption>24ページ · 画像を開くと拡大できます</figcaption></figure>
+<figure><a href="pages/page-25.webp"><img src="pages/page-25.webp" alt="原資料 25ページ" width="1323" height="1871" loading="lazy"></a><figcaption>25ページ · 画像を開くと拡大できます</figcaption></figure>
+</details></article>
+<article id="lesson-10"><div class="article-header">
+<h3>第10回 SKTの安定性解析</h3><span>原資料 p. 26–29</span></div>
+<p>区間長1で D = π²d₁ = π²d₂ = 0.05、κ = π²α₁₂、Q = n² と置く。跡は常に負なので、行列式の符号で判定できる。κ を増やして行列式が負になる候補は 0 &lt; Q &lt; 1/D を満たす第1〜4モード。最小の閾値は第2モードの 0.29375。</p>
+<pre class="formula">det(Mₙ) = 1/2 + 2DQ + D²Q² − κ(Q − DQ²)</pre>
+<aside class="study-note"><strong>補足</strong><p>第2モードでは Q = 4、定数部分 0.94、κ に掛かる係数 3.20。したがって 0.94 ÷ 3.20 = 0.29375。閾値ちょうどでは固有値がゼロになる。</p></aside>
+<section class="explorer" aria-labelledby="explorer-title" hidden>
+  <h3 id="explorer-title">κを変えて成長率を調べる</h3>
+  <p>第10回の設定（L = 1、D = 0.05）。各行はモード行列の最大固有値で、正なら微小な濃淡が成長する。</p>
+  <label for="kappa">交差拡散の強さ κ</label>
+  <div class="slider"><input id="kappa" type="range" min="0" max="0.9" step="0.00025" value="0.31">
+  <output id="kappa-value" for="kappa">0.31</output></div>
+  <div class="presets" aria-label="講義の比較条件">
+    <button type="button" data-kappa="0.29">0.29</button>
+    <button type="button" data-kappa="0.29375">臨界値</button>
+    <button type="button" data-kappa="0.31">0.31</button>
+    <button type="button" data-kappa="0.5">0.50</button>
+  </div>
+  <table><thead><tr><th scope="col">モード</th><th scope="col">最大固有値</th><th scope="col">線形判定</th></tr></thead>
+  <tbody id="growth-rates"></tbody></table>
+</section>
+<details><summary>原資料 p. 26–29を表示</summary>
+<figure><a href="pages/page-26.webp"><img src="pages/page-26.webp" alt="原資料 26ページ" width="1323" height="1871" loading="lazy"></a><figcaption>26ページ · 画像を開くと拡大できます</figcaption></figure>
+<figure><a href="pages/page-27.webp"><img src="pages/page-27.webp" alt="原資料 27ページ" width="1323" height="1871" loading="lazy"></a><figcaption>27ページ · 画像を開くと拡大できます</figcaption></figure>
+<figure><a href="pages/page-28.webp"><img src="pages/page-28.webp" alt="原資料 28ページ" width="1323" height="1871" loading="lazy"></a><figcaption>28ページ · 画像を開くと拡大できます</figcaption></figure>
+<figure><a href="pages/page-29.webp"><img src="pages/page-29.webp" alt="原資料 29ページ" width="1323" height="1871" loading="lazy"></a><figcaption>29ページ · 画像を開くと拡大できます</figcaption></figure>
+</details></article></section><section class="group"><h2>Pythonで予測を確かめる</h2><article id="lesson-11"><div class="article-header">
+<h3>第11回 Pythonで一次元拡散</h3><span>原資料 p. 30–31</span></div>
+<p>区間を幅 h のセルに分け、両隣の境界での勾配の差を h で割ると、セル中心で二階微分を近似できる。両端では流束をゼロと置く。講義の厳密解との比較では、20セルから40セルにすると最大誤差が約1/4になった。</p>
+<pre class="formula">(Δₕz)ᵢ = (zᵢ₊₁ − 2zᵢ + zᵢ₋₁) / h²</pre>
+<aside class="study-note"><strong>補足</strong><p>実装の確認には、全セルで h(Δₕz)ᵢ を足してほぼゼロになるかを見る。内部の各境界流束は隣り合うセルで相殺される。</p></aside>
+<details><summary>原資料 p. 30–31を表示</summary>
+<figure><a href="pages/page-30.webp"><img src="pages/page-30.webp" alt="原資料 30ページ" width="1323" height="1871" loading="lazy"></a><figcaption>30ページ · 画像を開くと拡大できます</figcaption></figure>
+<figure><a href="pages/page-31.webp"><img src="pages/page-31.webp" alt="原資料 31ページ" width="1323" height="1871" loading="lazy"></a><figcaption>31ページ · 画像を開くと拡大できます</figcaption></figure>
+</details></article>
+<article id="lesson-12"><div class="article-header">
+<h3>第12回 Pythonで反応拡散系</h3><span>原資料 p. 32–33</span></div>
+<p>前回の離散拡散に各セルの競争反応を足す。M セルなら未知量は 2M 個の密度で、それらを時間積分する。第2モードの振幅を対数目盛で見ると、指数減衰が直線に近い区間として現れる。</p>
+<pre class="formula">λ ≈ (log A₂(t₂) − log A₂(t₁)) / (t₂ − t₁)</pre>
+<aside class="study-note"><strong>補足</strong><p>80セルの計算で得た成長率は −0.492790、連続式の予測は −0.492893。反応がある場合、全セルで拡散の寄与が相殺されても密度の平均は反応で変化する。</p></aside>
+<details><summary>原資料 p. 32–33を表示</summary>
+<figure><a href="pages/page-32.webp"><img src="pages/page-32.webp" alt="原資料 32ページ" width="1323" height="1871" loading="lazy"></a><figcaption>32ページ · 画像を開くと拡大できます</figcaption></figure>
+<figure><a href="pages/page-33.webp"><img src="pages/page-33.webp" alt="原資料 33ページ" width="1323" height="1871" loading="lazy"></a><figcaption>33ページ · 画像を開くと拡大できます</figcaption></figure>
+</details></article>
+<article id="lesson-13"><div class="article-header">
+<h3>第13回 PythonでSKT</h3><span>原資料 p. 34–37</span></div>
+<p>片側交差拡散の計算では、各セルで Pᵢ = d₁uᵢ + α₁₂uᵢvᵢ を作ってから、その差分で流束を計算する。初期値には共存点に小さな第1〜4余弦モードを加え、どの成分が育つかを比べる。</p>
+<pre class="formula">uᵢ′ = (ΔₕP)ᵢ + f(uᵢ, vᵢ)
+vᵢ′ = d₂(Δₕv)ᵢ + g(uᵢ, vᵢ)</pre>
+<aside class="study-note"><strong>補足</strong><p>u₁ = u₂ = 1、v₁ = 1、v₂ = 1.1、h = 1/4、α₁₂ = 0.2 なら、セル境界での u の流束は −0.08。定数状態を入れたときの流束がゼロかも確認できる。</p></aside>
+<details><summary>原資料 p. 34–37を表示</summary>
+<figure><a href="pages/page-34.webp"><img src="pages/page-34.webp" alt="原資料 34ページ" width="1323" height="1871" loading="lazy"></a><figcaption>34ページ · 画像を開くと拡大できます</figcaption></figure>
+<figure><a href="pages/page-35.webp"><img src="pages/page-35.webp" alt="原資料 35ページ" width="1323" height="1871" loading="lazy"></a><figcaption>35ページ · 画像を開くと拡大できます</figcaption></figure>
+<figure><a href="pages/page-36.webp"><img src="pages/page-36.webp" alt="原資料 36ページ" width="1323" height="1871" loading="lazy"></a><figcaption>36ページ · 画像を開くと拡大できます</figcaption></figure>
+<figure><a href="pages/page-37.webp"><img src="pages/page-37.webp" alt="原資料 37ページ" width="1323" height="1871" loading="lazy"></a><figcaption>37ページ · 画像を開くと拡大できます</figcaption></figure>
+</details></article>
+<article id="lesson-14"><div class="article-header">
+<h3>第14回 交差拡散係数を変える</h3><span>原資料 p. 38–40</span></div>
+<p>κ = 0.29 では全モードが減衰し、0.31 では第2、0.50 では第2と第3が初期に成長する。κ = 0.31 の第2モードでは、40、80、160セルで求めた傾きが 0.014095、0.014196、0.014222。連続式の 0.014230 に近づく。</p>
+<aside class="study-note"><strong>補足</strong><p>κ = 0.50 の第3モードは初期に成長し、講義の計算では後に減衰した。初期のモード成長と、有限時刻の密度の最大値・最小値の差は別々に記録する。</p></aside>
+<figure><img src="growth-comparison.webp" alt="成長率と第2モード振幅の比較。κ = 0 では密度は平坦に、κ = 0.31 では空間的な濃淡が現れる。" width="1000" height="675" loading="lazy"><figcaption>原資料 p. 38。上段は初期の成長率の予測と振幅の時間変化、下段は t = 560 の密度分布。</figcaption></figure>
+<details><summary>原資料 p. 38–40を表示</summary>
+<figure><a href="pages/page-38.webp"><img src="pages/page-38.webp" alt="原資料 38ページ" width="1323" height="1871" loading="lazy"></a><figcaption>38ページ · 画像を開くと拡大できます</figcaption></figure>
+<figure><a href="pages/page-39.webp"><img src="pages/page-39.webp" alt="原資料 39ページ" width="1323" height="1871" loading="lazy"></a><figcaption>39ページ · 画像を開くと拡大できます</figcaption></figure>
+<figure><a href="pages/page-40.webp"><img src="pages/page-40.webp" alt="原資料 40ページ" width="1323" height="1871" loading="lazy"></a><figcaption>40ページ · 画像を開くと拡大できます</figcaption></figure>
+</details></article></section><section class="group"><h2>定常解と極限</h2><article id="lesson-15"><div class="article-header">
+<h3>第15回 定常解と強い交差拡散の極限</h3><span>原資料 p. 41–45</span></div>
+<p>時間微分をゼロにして定常問題を作る。片側の α₁₂ が大きいとき、w = (d₁/α₁₂ + v)u を導入すると、第1式は Δw = −f/α₁₂ になる。両種が残り、十分な収束が成り立つ極限では、連結領域の無流束条件から uv が正の定数 τ に近づく。</p>
+<pre class="formula">u = τ/v
+d₂Δv + v(a₂ − c₂v) − b₂τ = 0</pre>
+<aside class="study-note"><strong>補足</strong><p>定常の第1式を積分すると、境界の流出入がゼロなので ∫f(u,v) = 0。u = τ/v を代入して、v の微分方程式を閉じるための積分条件を得る。</p></aside>
+<details><summary>原資料 p. 41–45を表示</summary>
+<figure><a href="pages/page-41.webp"><img src="pages/page-41.webp" alt="原資料 41ページ" width="1323" height="1871" loading="lazy"></a><figcaption>41ページ · 画像を開くと拡大できます</figcaption></figure>
+<figure><a href="pages/page-42.webp"><img src="pages/page-42.webp" alt="原資料 42ページ" width="1323" height="1871" loading="lazy"></a><figcaption>42ページ · 画像を開くと拡大できます</figcaption></figure>
+<figure><a href="pages/page-43.webp"><img src="pages/page-43.webp" alt="原資料 43ページ" width="1323" height="1871" loading="lazy"></a><figcaption>43ページ · 画像を開くと拡大できます</figcaption></figure>
+<figure><a href="pages/page-44.webp"><img src="pages/page-44.webp" alt="原資料 44ページ" width="1323" height="1871" loading="lazy"></a><figcaption>44ページ · 画像を開くと拡大できます</figcaption></figure>
+<figure><a href="pages/page-45.webp"><img src="pages/page-45.webp" alt="原資料 45ページ" width="1323" height="1871" loading="lazy"></a><figcaption>45ページ · 画像を開くと拡大できます</figcaption></figure>
+</details></article>
+<article id="lesson-16"><div class="article-header">
+<h3>第16回 境界条件と二つの極限</h3><span>原資料 p. 46–50</span></div>
+<p>強い片側交差拡散で、両種が残って積が正の定数になる極限と、v が小さくなり V = α₁₂v が残る極限を比較する。Neumann 条件では定数平衡が定常解になり得る。同次 Dirichlet 条件では境界値がゼロなので、片方だけがいる状態でも正の内部密度は一般に空間分布をもつ。</p>
+<aside class="study-note"><strong>補足</strong><p>極限の数値判別には、uv の空間変動に加えて、v と α₁₂v の大きさも記録する。定常解の存在、個数、時間発展に対する安定性は、それぞれ別の問いである。</p></aside>
+<details><summary>原資料 p. 46–50を表示</summary>
+<figure><a href="pages/page-46.webp"><img src="pages/page-46.webp" alt="原資料 46ページ" width="1323" height="1871" loading="lazy"></a><figcaption>46ページ · 画像を開くと拡大できます</figcaption></figure>
+<figure><a href="pages/page-47.webp"><img src="pages/page-47.webp" alt="原資料 47ページ" width="1323" height="1871" loading="lazy"></a><figcaption>47ページ · 画像を開くと拡大できます</figcaption></figure>
+<figure><a href="pages/page-48.webp"><img src="pages/page-48.webp" alt="原資料 48ページ" width="1323" height="1871" loading="lazy"></a><figcaption>48ページ · 画像を開くと拡大できます</figcaption></figure>
+<figure><a href="pages/page-49.webp"><img src="pages/page-49.webp" alt="原資料 49ページ" width="1323" height="1871" loading="lazy"></a><figcaption>49ページ · 画像を開くと拡大できます</figcaption></figure>
+<figure><a href="pages/page-50.webp"><img src="pages/page-50.webp" alt="原資料 50ページ" width="1323" height="1871" loading="lazy"></a><figcaption>50ページ · 画像を開くと拡大できます</figcaption></figure>
+</details></article></section><section class="group"><h2>資料</h2><article id="lesson-17"><div class="article-header">
+<h3>参考文献と補足の導出</h3><span>原資料 p. 51–54</span></div>
+<p>原論文と山田義雄（2012）の論説、定常解の数値研究への参照先を収録。講義の補足では第15回の近似式と第11回の初期値問題を詳しく導出し、論説と講義で設定が異なる箇所を整理している。</p>
+<ul class="sources"><li><a href="https://doi.org/10.11429/sugaku.0644384">山田義雄（2012）『交差拡散を伴う非線形拡散方程式系』</a></li><li><a href="https://doi.org/10.1016/0022-5193(79)90258-3">Shigesada・Kawasaki・Teramoto（1979）</a></li><li><a href="https://doi.org/10.1098/rstb.1952.0012">Turing（1952）『The Chemical Basis of Morphogenesis』</a></li></ul>
+<details><summary>原資料 p. 51–54を表示</summary>
+<figure><a href="pages/page-51.webp"><img src="pages/page-51.webp" alt="原資料 51ページ" width="1323" height="1871" loading="lazy"></a><figcaption>51ページ · 画像を開くと拡大できます</figcaption></figure>
+<figure><a href="pages/page-52.webp"><img src="pages/page-52.webp" alt="原資料 52ページ" width="1323" height="1871" loading="lazy"></a><figcaption>52ページ · 画像を開くと拡大できます</figcaption></figure>
+<figure><a href="pages/page-53.webp"><img src="pages/page-53.webp" alt="原資料 53ページ" width="1323" height="1871" loading="lazy"></a><figcaption>53ページ · 画像を開くと拡大できます</figcaption></figure>
+<figure><a href="pages/page-54.webp"><img src="pages/page-54.webp" alt="原資料 54ページ" width="1323" height="1871" loading="lazy"></a><figcaption>54ページ · 画像を開くと拡大できます</figcaption></figure>
+</details></article>
+<article id="lesson-18"><div class="article-header">
+<h3>数値例 A・B・C</h3><span>原資料 p. 55–57</span></div>
+<p>A は熱方程式の誤差と通常拡散での減衰、B は交差拡散の成長率と有限時刻の分布、C は極限式と有限係数で求めた定常解の比較。図を読むときは、セル数、時刻、比較に使った量をそろえる。</p>
+<aside class="study-note"><strong>補足</strong><p>B の κ = 0.31 では t = 10、60 での振幅がそれぞれ 1.186 × 10⁻⁴、2.412 × 10⁻⁴。二点から log(2.412/1.186) ÷ 50 ≈ 0.0142 と検算できる。</p></aside>
+<details><summary>原資料 p. 55–57を表示</summary>
+<figure><a href="pages/page-55.webp"><img src="pages/page-55.webp" alt="原資料 55ページ" width="1323" height="1871" loading="lazy"></a><figcaption>55ページ · 画像を開くと拡大できます</figcaption></figure>
+<figure><a href="pages/page-56.webp"><img src="pages/page-56.webp" alt="原資料 56ページ" width="1323" height="1871" loading="lazy"></a><figcaption>56ページ · 画像を開くと拡大できます</figcaption></figure>
+<figure><a href="pages/page-57.webp"><img src="pages/page-57.webp" alt="原資料 57ページ" width="1323" height="1871" loading="lazy"></a><figcaption>57ページ · 画像を開くと拡大できます</figcaption></figure>
+</details></article>
+<article id="lesson-19"><div class="article-header">
+<h3>付録・Pythonで再現する</h3><span>原資料 p. 58–66</span></div>
+<p>付録には、通常拡散の検算、交差拡散の時間発展、極限系と定常解の比較を行う3本の Python コードが掲載されている。実行手順とファイル間の依存関係は付録の最初のページで確認できる。</p>
+<aside class="study-note"><strong>補足</strong><p>条件を変えて比較するときは、初期値、格子幅、積分する時間を記録する。講義の係数 κ をコードに入れるときは、物理係数 α₁₂ = κ/π² との違いに注意する。</p></aside>
+<details><summary>原資料 p. 58–66を表示</summary>
+<figure><a href="pages/page-58.webp"><img src="pages/page-58.webp" alt="原資料 58ページ" width="1323" height="1871" loading="lazy"></a><figcaption>58ページ · 画像を開くと拡大できます</figcaption></figure>
+<figure><a href="pages/page-59.webp"><img src="pages/page-59.webp" alt="原資料 59ページ" width="1323" height="1871" loading="lazy"></a><figcaption>59ページ · 画像を開くと拡大できます</figcaption></figure>
+<figure><a href="pages/page-60.webp"><img src="pages/page-60.webp" alt="原資料 60ページ" width="1323" height="1871" loading="lazy"></a><figcaption>60ページ · 画像を開くと拡大できます</figcaption></figure>
+<figure><a href="pages/page-61.webp"><img src="pages/page-61.webp" alt="原資料 61ページ" width="1323" height="1871" loading="lazy"></a><figcaption>61ページ · 画像を開くと拡大できます</figcaption></figure>
+<figure><a href="pages/page-62.webp"><img src="pages/page-62.webp" alt="原資料 62ページ" width="1323" height="1871" loading="lazy"></a><figcaption>62ページ · 画像を開くと拡大できます</figcaption></figure>
+<figure><a href="pages/page-63.webp"><img src="pages/page-63.webp" alt="原資料 63ページ" width="1323" height="1871" loading="lazy"></a><figcaption>63ページ · 画像を開くと拡大できます</figcaption></figure>
+<figure><a href="pages/page-64.webp"><img src="pages/page-64.webp" alt="原資料 64ページ" width="1323" height="1871" loading="lazy"></a><figcaption>64ページ · 画像を開くと拡大できます</figcaption></figure>
+<figure><a href="pages/page-65.webp"><img src="pages/page-65.webp" alt="原資料 65ページ" width="1323" height="1871" loading="lazy"></a><figcaption>65ページ · 画像を開くと拡大できます</figcaption></figure>
+<figure><a href="pages/page-66.webp"><img src="pages/page-66.webp" alt="原資料 66ページ" width="1323" height="1871" loading="lazy"></a><figcaption>66ページ · 画像を開くと拡大できます</figcaption></figure>
+</details></article></section></main>
+  </div>
+  <footer class="shell"><a href="#top">ページ先頭へ ↑</a></footer>
+</body>
+</html>
